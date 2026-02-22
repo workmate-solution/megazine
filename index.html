@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>로고 디자인 자동 견적 (Editorial)</title>
+    <!-- Google Fonts: Playfair Display (Serif) & Pretendard (Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Noto+Serif+KR:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" as="style" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <style>
+        :root {
+            /* 매거진 테마 변수 */
+            --bg-color: #f4f1ea;         /* 미색 종이 질감 배경 */
+            --text-main: #111111;        /* 짙은 블랙 */
+            --text-sub: #555555;
+            --accent-color: #c0392b;     /* 포인트 컬러 (딥 레드) */
+            --line-color: #111111;
+            --font-serif: 'Playfair Display', 'Noto Serif KR', serif;
+            --font-sans: 'Pretendard', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background-color: #ffffff;
+            box-shadow: 0 0 40px rgba(0,0,0,0.05);
+            margin: 40px 20px;
+            padding: 60px;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        /* 장식용 라인 */
+        .container::before {
+            content: "";
+            position: absolute;
+            top: 20px; left: 20px; right: 20px; bottom: 20px;
+            border: 1px solid var(--line-color);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-top {
+            font-family: var(--font-sans);
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            color: var(--text-sub);
+        }
+
+        header h1 {
+            font-family: var(--font-serif);
+            font-size: 56px;
+            font-weight: 700;
+            margin: 0;
+            line-height: 1.1;
+            letter-spacing: -1px;
+        }
+        
+        header h1 span {
+            display: block;
+            font-size: 24px;
+            font-weight: 400;
+            font-style: italic;
+            margin-top: 10px;
+            color: var(--accent-color);
+        }
+
+        .content {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+        }
+
+        /* 섹션 구분선 */
+        .divider {
+            width: 100%;
+            height: 1px;
+            background-color: var(--line-color);
+            margin: 20px 0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            font-family: var(--font-serif);
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: block;
+            border-left: 3px solid var(--accent-color);
+            padding-left: 15px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 15px 0;
+            border: none;
+            border-bottom: 1px solid #ddd;
+            font-family: var(--font-sans);
+            font-size: 16px;
+            background: transparent;
+            transition: border-color 0.3s;
+            border-radius: 0;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-bottom: 1px solid var(--text-main);
+        }
+
+        /* 체크박스 스타일 (잡지 체크리스트) */
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .checkbox-card {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 10px 0;
+            transition: opacity 0.3s;
+        }
+        .checkbox-card:hover { opacity: 0.7; }
+
+        .checkbox-row { display: flex; align-items: center; }
+        
+        .checkbox-row input {
+            appearance: none;
+            width: 18px; height: 18px;
+            border: 1px solid var(--text-main);
+            margin-right: 12px;
+            display: grid;
+            place-content: center;
+            cursor: pointer;
+        }
+        .checkbox-row input::before {
+            content: "";
+            width: 10px; height: 10px;
+            background-color: var(--accent-color);
+            transform: scale(0);
+            transition: 0.2s transform ease-in-out;
+        }
+        .checkbox-row input:checked::before {
+            transform: scale(1);
+        }
+
+        .checkbox-row span {
+            font-family: var(--font-sans);
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        /* 견적 박스 (영수증/티켓 스타일) */
+        .quote-box {
+            background-color: #f9f9f9;
+            padding: 40px;
+            margin-top: 40px;
+            border: 1px solid #eee;
+            position: sticky;
+            bottom: 40px;
+            z-index: 100;
+        }
+
+        .quote-header {
+            font-family: var(--font-serif);
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 2px solid var(--text-main);
+            padding-bottom: 15px;
+        }
+
+        .quote-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 15px;
+            color: var(--text-sub);
+        }
+        .quote-row span:last-child {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .quote-total {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .quote-total span:first-child {
+            font-family: var(--font-serif);
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .total-price {
+            font-family: var(--font-serif);
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 18px;
+            background-color: var(--text-main);
+            color: #fff;
+            border: none;
+            font-family: var(--font-sans);
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: background-color 0.3s;
+        }
+        .btn-submit:hover {
+            background-color: var(--accent-color);
+        }
+
+        .app-footer {
+            text-align: center;
+            margin-top: 60px;
+            font-size: 12px;
+            color: #999;
+            font-family: var(--font-serif);
+            font-style: italic;
+        }
+
+        /* 모달 */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255, 255, 255, 0.9);
+            z-index: 9999; display: none;
+            align-items: center; justify-content: center;
+        }
+        .modal-overlay.visible { display: flex; animation: fadeIn 0.5s; }
+        .modal-box {
+            background: #fff; padding: 50px; 
+            max-width: 400px; text-align: center;
+            border: 1px solid var(--text-main);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+        }
+        .modal-title {
+            font-family: var(--font-serif);
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+        .modal-btn {
+            background: var(--text-main); color: #fff; border: none;
+            padding: 12px 30px; font-size: 14px; cursor: pointer;
+            margin-top: 20px; text-transform: uppercase; letter-spacing: 1px;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        @media (max-width: 768px) {
+            .container { padding: 30px 20px; margin: 0; width: 100%; box-shadow: none; }
+            .container::before { display: none; }
+            header h1 { font-size: 40px; }
+            .checkbox-group { grid-template-columns: 1fr; }
+            .quote-box { position: static; margin-top: 40px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="header-top">ESTIMATE SYSTEM</div>
+        <h1>LOGO DESIGN<br><span>Quotation</span></h1>
+    </header>
+
+    <div id="quoteForm" class="content">
+        <div class="form-group">
+            <label class="form-label" id="lblName">01. Client Name</label>
+            <input type="text" id="name" class="form-input" placeholder="성함 또는 업체명을 입력하세요" oninput="calculateTotal()">
+        </div>
+        <div class="form-group">
+            <label class="form-label" id="lblIndustry">02. Industry</label>
+            <input type="text" id="industry" class="form-input" placeholder="업종을 입력하세요 (예: 패션, 뷰티, 카페)">
+        </div>
+        <div class="form-group">
+           <label class="form-label" id="lblCoreMessage">03. Core Message</label>
+            <input type="text" id="coreMessage" class="form-input" placeholder="브랜드가 추구하는 핵심 가치">
+        </div>
+         <div class="form-group">
+            <label class="form-label" id="lblStyle">04. Preferred Style</label>
+            <input type="text" id="style" class="form-input" placeholder="원하는 디자인 스타일">
+        </div>
+         <div class="form-group">
+            <label class="form-label" id="lblMedia">05. Usage Media</label>
+            <div class="checkbox-group">
+                <label class="checkbox-card" onclick="toggleCheckbox(this)">
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="media1" onchange="calculateTotal()">
+                        <span>웹사이트 / 앱 (Digital)</span>
+                    </div>
+                </label>
+                <label class="checkbox-card" onclick="toggleCheckbox(this)">
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="media2" onchange="calculateTotal()">
+                        <span>인쇄물 / 간판 (Print)</span>
+                    </div>
+                </label>
+            </div>
+
+        </div>
+        <div class="form-group">
+            <label class="form-label" id="lblLevel">06. Logo Type</label>
+            <select id="level" class="form-select" onchange="calculateTotal()">
+                <option value="" selected disabled hidden>Select Type</option>
+                <option value="LEVEL1" id="level1Name">TYPE A. 텍스트형 (Wordmark)</option>
+                <option value="LEVEL2" id="level2Name">TYPE B. 심볼형 (Symbol)</option>
+               <option value="LEVEL3" id="level3Name">TYPE C. 엠블럼형 (Emblem)</option>
+            </select>
+        </div>
+       <div class="form-group">
+            <label class="form-label" id="lblFileFormat">07. File Format</label>
+            <div class="checkbox-group">
+                <span id="fileFormatHelpText" style="font-size:13px; color:var(--text-sub); display:block; margin-bottom:10px; font-style:italic;">* Max 2 selections allowed</span>
+
+                <label class="checkbox-card" onclick="toggleCheckbox(this)">
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="fileFormat1" value="JPG" onchange="calculateTotal(); checkMaxFileFormat(this)">
+                        <span id="fileFormatJpg">JPG (Image)</span>
+                    </div>
+                </label>
+                <label class="checkbox-card" onclick="toggleCheckbox(this)">
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="fileFormat2"  value="PNG" onchange="calculateTotal(); checkMaxFileFormat(this)">
+                        <span id="fileFormatPng">PNG (Transparent)</span>
+                    </div>
+                </label>
+                <label class="checkbox-card" onclick="toggleCheckbox(this)">
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="fileFormat3" value="AI" onchange="calculateTotal(); checkMaxFileFormat(this)">
+                        <span id="fileFormatAi">AI (Vector Source)</span>
+                    </div>
+                </label>
+                <label class="checkbox-card" onclick="toggleCheckbox(this)">
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="fileFormat4" value="SVG" onchange="calculateTotal(); checkMaxFileFormat(this)">
+                        <span id="fileFormatSvg">SVG (Web Vector)</span>
+                    </div>
+                </label>
+            </div>
+       </div>
+        
+        <div class="form-group">
+            <label class="form-label" id="lblConcepts">08. Draft Concepts</label>
+            <input type="number" id="concepts" class="form-input" value="2" min="1" oninput="calculateTotal()">
+            <div id="conceptMsg" style="font-size:14px; margin-top:10px; font-weight:500; color:var(--accent-color);"></div>
+            <span id="conceptHelpText" style="font-size:13px; color:var(--text-sub); display:block; margin-top:5px; font-style:italic;">* Basic: 2 Concepts</span>
+        </div>
+        <div class="form-group">
+            <label class="form-label" id="lblOpts">09. Additional Options</label>
+            <div class="checkbox-group">
+                <label class="checkbox-card" onclick="toggleCheckbox(this)">
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="opt1" onchange="calculateTotal()">
+                        <span id="opt1Name">원본 파일 제공 (AI/EPS)</span>
+                    </div>
+                </label>
+                <label class="checkbox-card" onclick="toggleCheckbox(this)">
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="opt2" onchange="calculateTotal()">
+                        <span id="opt2Name">명함 디자인 추가</span>
+                    </div>
+                </label>
+                <label class="checkbox-card" onclick="toggleCheckbox(this)">
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="opt3" onchange="calculateTotal()">
+                        <span id="opt3Name">브랜드 가이드북</span>
+                    </div>
+                </label>
+                <label class="checkbox-card" onclick="toggleCheckbox(this)">
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="opt4" onchange="calculateTotal()">
+                        <span id="opt4Name">SNS 프로필 키트</span>
+                    </div>
+                </label>
+                <label class="checkbox-card" onclick="toggleCheckbox(this)">
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="opt5" onchange="calculateTotal()">
+                        <span id="opt5Name">급행 작업 (Priority)</span>
+                    </div>
+                </label>
+            </div>
+        </div>
+
+        <div class="quote-box">
+            <div class="quote-header">Summary</div>
+            <div class="quote-row">
+                <span>Client</span>
+                <span id="quoteNameDisplay">(Unknown)</span>
+            </div>
+            <div class="quote-row">
+                <span>Base Price</span>
+                <span id="basePriceDisplay">0</span>
+            </div>
+            <div class="quote-row">
+                <span>Concepts Adj.</span>
+                <span id="conceptPriceDisplay">0</span>
+            </div>
+            <div class="quote-row" id="opt1Row">
+                <span id="opt1QuoteName">Source File</span>
+                <span id="opt1PriceDisplay">0</span>
+            </div>
+            <div class="quote-row" id="opt2Row">
+                <span id="opt2QuoteName">Business Card</span>
+                <span id="opt2PriceDisplay">0</span>
+            </div>
+            <div class="quote-row" id="opt3Row">
+                <span id="opt3QuoteName">Brand Guide</span>
+                <span id="opt3PriceDisplay">0</span>
+            </div>
+            <div class="quote-row" id="opt4Row">
+                <span id="opt4QuoteName">SNS Kit</span>
+                <span id="opt4PriceDisplay">0</span>
+            </div>
+            <div class="quote-row" id="opt5Row" style="display:none; color:var(--accent-color);">
+                <span id="opt5QuoteName">Express Fee</span>
+                <span id="opt5PriceDisplay">0</span>
+            </div>
+            <div class="quote-total">
+                <span>ESTIMATED TOTAL</span>
+                <span class="total-price" id="totalPrice">0</span>
+            </div>
+            
+            <button type="button" class="btn-submit" onclick="copyResult()">Send Quote</button>
+        </div>
+    </div>
+
+    <div class="app-footer">
+        &copy; 2026. Editorial Design Studio. All rights reserved.
+    </div>
+</div>
+
+<!-- Modal -->
+<div id="resultModal" class="modal-overlay">
+    <div class="modal-box">
+        <div class="modal-title">Copied!</div>
+        <p style="font-size:15px; color:var(--text-sub); line-height: 1.6;">
+            견적 내용이 클립보드에 복사되었습니다.<br>
+            채팅창에 붙여넣기(Ctrl+V) 해주세요.
+        </p>
+        <button class="modal-btn" onclick="window.open('https://kmong.com'); document.getElementById('resultModal').classList.remove('visible');">Confirm</button>
+    </div>
+</div>
+
+<script>
+    // 💰 [가격표] 구글 시트를 사용하지 않을 경우, 여기를 직접 수정하세요.
+    let PRICES = {
+        LEVEL1_PRICE: 150000,
+        LEVEL2_PRICE: 300000,
+        LEVEL3_PRICE: 500000,
+        CONCEPT_UNIT_PRICE: 50000,
+        BASIC_CONCEPTS: 2,
+        OPT1_PRICE: 50000,
+        OPT2_PRICE: 80000,
+        OPT3_PRICE: 150000,
+        OPT4_PRICE: 70000,
+        OPT5_PRICE_PERCENT: 30,
+        SITE_TITLE: "LOGO ESTIMATE",
+        SITE_DESC: "Editorial Design Quote System",
+        LBL_NAME: "01. Client Name",
+        LBL_INDUSTRY: "02. Industry",
+         LBL_CORE_MESSAGE: "03. Core Message",
+        LBL_STYLE: "04. Preferred Style",
+        LBL_MEDIA: "05. Usage Media",
+         LBL_FILE_FORMAT: "07. File Format",
+        LBL_LEVEL: "06. Logo Type",
+        LBL_CONCEPTS: "08. Draft Concepts",
+       LBL_OPTS: "09. Additional Options",
+        LEVEL1_NAME: "TYPE A. 텍스트형 (Wordmark)",
+        LEVEL2_NAME: "TYPE B. 심볼형 (Symbol)",
+        LEVEL3_NAME: "TYPE C. 엠블럼형 (Emblem)",
+       OPT1_NAME: "원본 파일 제공 (AI/EPS)",
+         FILE_FORMAT_JPG: "JPG (Image)",
+        FILE_FORMAT_PNG: "PNG (Transparent)",
+        FILE_FORMAT_AI: "AI (Vector Source)",
+        FILE_FORMAT_SVG: "SVG (Web Vector)",
+
+        OPT2_NAME: "명함 디자인 추가",
+        OPT3_NAME: "브랜드 가이드북",
+        OPT4_NAME: "SNS 프로필 키트",
+        OPT5_NAME: "급행 작업 (Priority)"
+   };
+
+    // ☁️ [구글 시트 연동]
+    const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRXDucMGnkB_t0RcNi5UuYupnolxxHIuj7be5yZsLXpYztLVFCbf_6bAmt8uHMS55QqQT4Ga1fmJ8mE/pub?gid=0&single=true&output=csv";
+
+    // ☁️ [견적 저장용]
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyttwzAwBN_slgLMBE8KZh6y_Iozxvmfie8CC28M68WEgV2dVaidlr3IBgoiynPtB8/exec";
+
+    async function loadDataFromSheet() {
+        if (!SHEET_URL) {
+            updateUITexts();
+            return;
+        }
+        try {
+            const response = await fetch(`${SHEET_URL}?t=${new Date().getTime()}`, { cache: 'no-store' });
+            const text = await response.text();
+            if (text.includes("<html")) return;
+            const rows = text.split('\n');
+            rows.forEach(row => {
+                const parts = row.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+                if (parts.length < 2) return;
+                const key = parts[0].trim().replace(/^"|"$/g, '');
+                let value = parts[1].trim().replace(/^"|"$/g, '').replace(/""/g, '"');
+                if (PRICES[key] !== undefined) {
+                    if (typeof PRICES[key] === 'number') {
+                        const num = parseInt(value.replace(/[^0-9]/g, ''));
+                        if (!isNaN(num)) PRICES[key] = num;
+                    } else {
+                        PRICES[key] = value;
+                    }
+                }
+            });
+            updateUITexts();
+            calculateTotal();
+        } catch (e) {
+            updateUITexts();
+        }
+    }
+
+    function updateUITexts() {
+        document.getElementById('siteTitle').innerText = PRICES.SITE_TITLE;
+        document.getElementById('siteDesc').innerText = PRICES.SITE_DESC;
+        document.title = PRICES.SITE_TITLE;
+        document.getElementById('lblName').innerText = PRICES.LBL_NAME;
+        document.getElementById('lblIndustry').innerText = PRICES.LBL_INDUSTRY;
+        document.getElementById('lblCoreMessage').innerText = PRICES.LBL_CORE_MESSAGE;
+        document.getElementById('lblStyle').innerText = PRICES.LBL_STYLE;
+        document.getElementById('lblMedia').innerText = PRICES.LBL_MEDIA;
+        document.getElementById('lblLevel').innerText = PRICES.LBL_LEVEL;
+        document.getElementById('lblConcepts').innerText = PRICES.LBL_CONCEPTS;
+        document.getElementById('lblOpts').innerText = PRICES.LBL_OPTS;
+        document.getElementById('lblFileFormat').innerText =  PRICES.LBL_FILE_FORMAT;
+        document.getElementById('level1Name').innerText = PRICES.LEVEL1_NAME;
+        document.getElementById('level2Name').innerText = PRICES.LEVEL2_NAME;
+        document.getElementById('level3Name').innerText = PRICES.LEVEL3_NAME;
+        document.getElementById('fileFormatJpg').innerText = PRICES.FILE_FORMAT_JPG;
+        document.getElementById('fileFormatPng').innerText = PRICES.FILE_FORMAT_PNG;
+        document.getElementById('fileFormatAi').innerText = PRICES.FILE_FORMAT_AI;
+        document.getElementById('fileFormatSvg').innerText = PRICES.FILE_FORMAT_SVG;
+        document.getElementById('opt1Name').innerText = `${PRICES.OPT1_NAME} (+${PRICES.OPT1_PRICE.toLocaleString()}원)`;
+        document.getElementById('opt2Name').innerText = `${PRICES.OPT2_NAME} (+${PRICES.OPT2_PRICE.toLocaleString()}원)`;
+        document.getElementById('opt3Name').innerText = `${PRICES.OPT3_NAME} (+${PRICES.OPT3_PRICE.toLocaleString()}원)`;
+        document.getElementById('opt4Name').innerText = `${PRICES.OPT4_NAME} (+${PRICES.OPT4_PRICE.toLocaleString()}원)`;
+        document.getElementById('opt5Name').innerText = `${PRICES.OPT5_NAME}`;
+        document.getElementById('opt1QuoteName').innerText = PRICES.OPT1_NAME.split('(')[0].trim();
+        document.getElementById('opt2QuoteName').innerText = PRICES.OPT2_NAME.split('(')[0].trim();
+        document.getElementById('opt3QuoteName').innerText = PRICES.OPT3_NAME.split('(')[0].trim();
+        document.getElementById('opt4QuoteName').innerText = PRICES.OPT4_NAME.split('(')[0].trim();
+        document.getElementById('opt5QuoteName').innerText = PRICES.OPT5_NAME.split('(')[0].trim();
+    }
+
+    function calculateTotal() {
+        const level = document.getElementById('level').value;
+        if (!level) {
+            ['basePriceDisplay', 'conceptPriceDisplay', 'opt1PriceDisplay', 'opt2PriceDisplay', 'opt3PriceDisplay', 'opt4PriceDisplay', 'totalPrice'].forEach(id => {
+                document.getElementById(id).innerText = '0';
+            });
+            document.getElementById('opt5Row').style.display = 'none';
+            return;
+        }
+        const concepts = parseInt(document.getElementById('concepts').value) || 0;
+        const name = document.getElementById('name').value;
+        document.getElementById('quoteNameDisplay').innerText = name || '(Unknown)';
+        let basePrice = PRICES[`${level}_PRICE`] || 0;
+        document.getElementById('basePriceDisplay').innerText = basePrice.toLocaleString();
+        const diffConcepts = concepts - PRICES.BASIC_CONCEPTS;
+        let conceptCost = 0;
+        if (diffConcepts > 0) {
+            conceptCost = diffConcepts * PRICES.CONCEPT_UNIT_PRICE;
+            document.getElementById('conceptPriceDisplay').innerText = `+${conceptCost.toLocaleString()}`;
+            document.getElementById('conceptMsg').innerHTML = `+${diffConcepts} Concepts`;
+        } else {
+            document.getElementById('conceptPriceDisplay').innerText = '0';
+            document.getElementById('conceptMsg').innerHTML = `Standard`;
+        }
+        document.getElementById('conceptHelpText').innerText = `* BASIC: ${PRICES.BASIC_CONCEPTS} CONCEPTS`;
+        let optionsCost = 0;
+        for (let i = 1; i <= 4; i++) {
+            const isChecked = document.getElementById(`opt${i}`).checked;
+            const price = isChecked ? PRICES[`OPT${i}_PRICE`] : 0;
+            optionsCost += price;
+            document.getElementById(`opt${i}PriceDisplay`).innerText = `${price.toLocaleString()}`;
+            document.getElementById(`opt${i}Row`).style.display = isChecked ? 'flex' : 'none';
+        }
+        let subTotal = basePrice + conceptCost + optionsCost;
+        let expressFee = 0;
+        const isExpress = document.getElementById('opt5').checked;
+        if (isExpress) {
+            expressFee = Math.round(subTotal * (PRICES.OPT5_PRICE_PERCENT / 100));
+            document.getElementById('opt5Row').style.display = 'flex';
+            document.getElementById('opt5PriceDisplay').innerText = `+${expressFee.toLocaleString()}`;
+        } else {
+            document.getElementById('opt5Row').style.display = 'none';
+        }
+        let finalTotal = subTotal + expressFee;
+        document.getElementById('totalPrice').innerText = finalTotal.toLocaleString();
+    }
+
+    // 체크박스 카드 클릭 시 체크박스 토글
+    function toggleCheckbox(card) {
+        const checkbox = card.querySelector('input[type="checkbox"]');
+        if (event.target !== checkbox) {
+            checkbox.checked = !checkbox.checked;
+            checkbox.dispatchEvent(new Event('change'));
+        }
+    }
+
+    function checkMaxFileFormat(checkbox) {
+        let checkedCount = document.querySelectorAll('input[type="checkbox"][id^="fileFormat"]:checked').length;
+        if (checkedCount > 2) {
+            alert('MAX 2 SELECTIONS ALLOWED.');
+            checkbox.checked = false;
+        }
+    }
+
+    function copyResult() {
+        const name = document.getElementById('name').value || '(Unknown)';
+        const industry = document.getElementById('industry').value || '(Unknown)';
+        const levelEl = document.getElementById('level');
+        const levelText = levelEl.options[levelEl.selectedIndex]?.innerText.split('(')[0].trim() || '(Unknown)';
+        const coreMessage = document.getElementById('coreMessage').value || '(Unknown)';
+        const style = document.getElementById('style').value || '(Unknown)';
+        const concepts = document.getElementById('concepts').value;
+        const total = document.getElementById('totalPrice').innerText;
+        const opts = [];
+        for (let i = 1; i <= 5; i++) {
+            if (document.getElementById(`opt${i}`).checked) {
+                opts.push(PRICES[`OPT${i}_NAME`].split('(')[0].trim());
+            }
+        }
+        const optText = opts.length > 0 ? opts.join(', ') : 'None';
+        if (SCRIPT_URL) {
+            const params = new URLSearchParams();
+            params.append('name', name);
+            params.append('industry', industry);
+            params.append('level', levelText);
+            params.append('concepts', concepts);
+            params.append('options', optText);
+            params.append('total', total);
+            fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: params })
+            .then(() => console.log("✅ Saved"))
+            .catch(e => console.error("❌ Error:", e));
+        }
+        const clipboardText = `[LOGO QUOTE]\n\nCLIENT: ${name}\nINDUSTRY: ${industry}\nMESSAGE: ${coreMessage}\nSTYLE: ${style}\nTYPE: ${levelText}\nCONCEPTS: ${concepts}\nOPTIONS: ${optText}\n\nTOTAL: ${total}`;
+        navigator.clipboard.writeText(clipboardText).then(() => {
+            document.getElementById('resultModal').classList.add('visible');
+        }).catch(err => {
+            alert('Failed to copy.');
+        });
+    }
+
+    window.addEventListener('load', () => {
+        loadDataFromSheet();
+        calculateTotal();
+    });
+</script>
+
+</body>
+</html>
